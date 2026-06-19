@@ -1,0 +1,21 @@
+{
+  "name": "k8s-sizer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch",
+    "dev": "serve src",
+    "test": "node --test tests/algorithm.test.js tests/samples.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4",
+    "typescript": "^5.8.3"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

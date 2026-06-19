@@ -1,0 +1,20 @@
+{
+  "poolResults": [
+    {
+      "nodes": 2,
+      "recCpu": 4000,
+      "recRam": 16384,
+      "requiredAppCpu": 120,
+      "dsPods": [
+        { "name": "OS & Kubelet Reserved", "cpu": 150, "ram": 300, "category": "system" }
+      ],
+      "pendingClusterPods": [
+        { "name": "CoreDNS", "cpu": 100, "ram": 100, "category": "addon" }
+      ],
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 2
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+data/
+private/
+secrets/
+*.secret
+.claude/
+dist/
+AGENT.md

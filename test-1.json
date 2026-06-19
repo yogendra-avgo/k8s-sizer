@@ -1,0 +1,171 @@
+{
+  "pools": [
+    {
+      "id": "pool-1781597355790",
+      "name": "Default Pool",
+      "settings": {
+        "strategy": "auto",
+        "nodeCpu": 4,
+        "nodeRam": 16,
+        "headroom": 20,
+        "spareNodes": 1
+      },
+      "services": {
+        "dsKubeProxy": true,
+        "dsCni": true,
+        "addCoreDns": true
+      }
+    }
+  ],
+  "activePoolId": "pool-1781597355790",
+  "workloads": [
+    {
+      "namespace": "default",
+      "type": "Deployment",
+      "image": 150,
+      "name": "Simple-Deployment",
+      "replicas": 2,
+      "cpu": 250,
+      "ram": 512,
+      "storage": 0,
+      "id": 1781597365385.4692,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "namespace": "default",
+      "type": "Deployment",
+      "image": 150,
+      "name": "abc-Simple-Deployment",
+      "replicas": 2,
+      "cpu": 250,
+      "ram": 512,
+      "storage": 0,
+      "id": 1781597370250.7388,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "pqr-API-Gateway",
+      "type": "Deployment",
+      "replicas": 2,
+      "cpu": 200,
+      "ram": 256,
+      "image": 100,
+      "storage": 0,
+      "namespace": "default",
+      "id": 1781597379049.421,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "pqr-Auth-Svc",
+      "type": "Deployment",
+      "replicas": 2,
+      "cpu": 150,
+      "ram": 256,
+      "image": 120,
+      "storage": 0,
+      "namespace": "default",
+      "id": 1781597379049.1482,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "pqr-User-Svc",
+      "type": "Deployment",
+      "replicas": 3,
+      "cpu": 250,
+      "ram": 512,
+      "image": 150,
+      "storage": 0,
+      "namespace": "default",
+      "id": 1781597379049.7427,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "pqr-Redis-Cache",
+      "type": "StatefulSet",
+      "replicas": 3,
+      "cpu": 150,
+      "ram": 1024,
+      "image": 100,
+      "storage": 10,
+      "namespace": "default",
+      "id": 1781597379049.9856,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "onlinebanking-Frontend-UI",
+      "type": "Deployment",
+      "replicas": 2,
+      "cpu": 150,
+      "ram": 256,
+      "image": 50,
+      "storage": 0,
+      "namespace": "default",
+      "id": 1781597388337.3882,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "onlinebanking-Backend-API",
+      "type": "Deployment",
+      "replicas": 2,
+      "cpu": 300,
+      "ram": 512,
+      "image": 150,
+      "storage": 0,
+      "namespace": "default",
+      "id": 1781597388337.0996,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "name": "onlinebanking-PostgreSQL-DB",
+      "type": "StatefulSet",
+      "replicas": 1,
+      "cpu": 500,
+      "ram": 1024,
+      "image": 300,
+      "storage": 50,
+      "namespace": "default",
+      "id": 1781597388337.1008,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "namespace": "default",
+      "name": "solace",
+      "type": "Deployment",
+      "replicas": 3,
+      "cpu": 4000,
+      "ram": 8096,
+      "image": 150,
+      "storage": 500,
+      "id": 1781597431774.2844,
+      "poolId": "pool-1781597355790"
+    },
+    {
+      "namespace": "default",
+      "name": "rmq",
+      "type": "Deployment",
+      "replicas": 3,
+      "cpu": 4000,
+      "ram": 8096,
+      "image": 150,
+      "storage": 500,
+      "id": 1781597439548.1785,
+      "poolId": "pool-1781597355790"
+    }
+  ],
+  "vksAddons": {
+    "vksAntrea": true,
+    "vksCilium": false,
+    "vksNsx": false,
+    "vksAko": true,
+    "vksContour": true,
+    "vksExtDns": true,
+    "vksProm": true,
+    "vksGrafana": true,
+    "vksFluentBit": true,
+    "vksCertMgr": true,
+    "vksOpa": true,
+    "vksIstio": false,
+    "vksHarbor": false,
+    "vksVelero": true
+  }
+}

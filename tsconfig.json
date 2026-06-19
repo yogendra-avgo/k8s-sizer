@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "ES2018",
+    "lib": ["ES2018", "DOM"],
+    "strict": false,
+    "noImplicitAny": false,
+    "moduleDetection": "legacy"
+  },
+  "include": ["src/**/*.js", "src/**/*.d.ts"],
+  "exclude": ["tests/**", "build.js", "dist/**"]
+}

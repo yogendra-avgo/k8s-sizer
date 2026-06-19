@@ -1,0 +1,12 @@
+{
+  "poolResults": [
+    {
+      "nodes": 0,
+      "nodeBins": [],
+      "error": "Node size (0.1vCPU / 0.1GiB) is too small for DaemonSet overhead (0.15vCPU / 0.29GiB)"
+    }
+  ],
+  "totals": {
+    "nodes": 0
+  }
+}

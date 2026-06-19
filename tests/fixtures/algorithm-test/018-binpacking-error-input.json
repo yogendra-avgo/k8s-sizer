@@ -1,0 +1,5 @@
+{
+  "name": "node too small for overhead → no bins generated",
+  "pools": [{ "nodeCpu": 0.1, "nodeRam": 0.1, "services": {} }],
+  "workloads": []
+}

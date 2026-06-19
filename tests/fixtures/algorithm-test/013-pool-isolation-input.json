@@ -1,0 +1,8 @@
+{
+  "name": "workloads assigned to pool 1 | pool 2 (no services, no workloads) → pool 2 nodes=0",
+  "pools": [
+    { "id": "pool-1", "spareNodes": 0 },
+    { "id": "pool-2", "spareNodes": 0, "services": {} }
+  ],
+  "workloads": [{ "poolId": "pool-1", "replicas": 4, "cpu": 500, "ram": 1024 }]
+}

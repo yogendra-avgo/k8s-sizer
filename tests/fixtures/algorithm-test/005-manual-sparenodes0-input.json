@@ -1,0 +1,5 @@
+{
+  "name": "spareNodes=0 | 1 small workload → exactly 1 node",
+  "pools": [{ "spareNodes": 0 }],
+  "workloads": [{ "replicas": 1, "cpu": 200, "ram": 256 }]
+}

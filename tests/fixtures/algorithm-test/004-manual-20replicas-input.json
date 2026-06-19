@@ -1,0 +1,5 @@
+{
+  "name": "20×500m replicas | 4-vCPU node | 1 spare → ≥4 nodes (multi-node baseline)",
+  "pools": [{ "spareNodes": 1 }],
+  "workloads": [{ "replicas": 20, "cpu": 500, "ram": 256 }]
+}

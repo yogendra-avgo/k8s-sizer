@@ -1,0 +1,6 @@
+{
+  "name": "vksIstio enabled → sidecarCpu=100m, sidecarRam=128Mi applied per pod",
+  "pools": [{ "spareNodes": 0 }],
+  "workloads": [{ "replicas": 2, "cpu": 250, "ram": 512 }],
+  "addons": { "vksIstio": true }
+}

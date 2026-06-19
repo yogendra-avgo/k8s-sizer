@@ -1,0 +1,412 @@
+{
+  "version": 2,
+  "activeClusterId": "c1",
+  "clusters": [
+    {
+      "id": "c1",
+      "name": "Development",
+      "pools": [
+        {
+          "id": "c1-app",
+          "name": "App Tier",
+          "settings": {
+            "strategy": "manual",
+            "nodeCpu": 4,
+            "nodeRam": 16,
+            "headroom": 20,
+            "spareNodes": 0,
+            "costPerNode": ""
+          },
+          "services": {
+            "dsKubeProxy": true,
+            "dsCni": true,
+            "addCoreDns": true
+          }
+        },
+        {
+          "id": "c1-db",
+          "name": "Data Tier",
+          "settings": {
+            "strategy": "manual",
+            "nodeCpu": 8,
+            "nodeRam": 32,
+            "headroom": 20,
+            "spareNodes": 0,
+            "costPerNode": ""
+          },
+          "services": {
+            "dsKubeProxy": true,
+            "dsCni": true,
+            "addCoreDns": true
+          }
+        }
+      ],
+      "activePoolId": "c1-app",
+      "workloads": [
+        {
+          "id": 1002.0005677605867,
+          "poolId": "c1-app",
+          "namespace": "team-alpha",
+          "name": "app1-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1003.0004905427694,
+          "poolId": "c1-app",
+          "namespace": "team-alpha",
+          "name": "app1-Backend-API",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1004.0006736910641,
+          "poolId": "c1-db",
+          "namespace": "team-alpha",
+          "name": "app1-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        },
+        {
+          "id": 1005.0002424556689,
+          "poolId": "c1-app",
+          "namespace": "team-alpha",
+          "name": "app2-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1006.0008746695769,
+          "poolId": "c1-app",
+          "namespace": "team-alpha",
+          "name": "app2-Backend-API",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1007.0003796270196,
+          "poolId": "c1-db",
+          "namespace": "team-alpha",
+          "name": "app2-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        },
+        {
+          "id": 1008.0005785199007,
+          "poolId": "c1-app",
+          "namespace": "team-beta",
+          "name": "app1-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1009.0000521454613,
+          "poolId": "c1-app",
+          "namespace": "team-beta",
+          "name": "app1-Backend-API",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1010.0009111077115,
+          "poolId": "c1-db",
+          "namespace": "team-beta",
+          "name": "app1-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        },
+        {
+          "id": 1011.0009110239547,
+          "poolId": "c1-app",
+          "namespace": "team-beta",
+          "name": "app2-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1012.0003064790454,
+          "poolId": "c1-app",
+          "namespace": "team-beta",
+          "name": "app2-Backend-API",
+          "type": "Deployment",
+          "replicas": 1,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1013.0006670564131,
+          "poolId": "c1-db",
+          "namespace": "team-beta",
+          "name": "app2-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        }
+      ],
+      "vksAddons": {
+        "vksAntrea": false,
+        "vksCilium": false,
+        "vksNsx": false,
+        "vksAko": false,
+        "vksContour": false,
+        "vksExtDns": false,
+        "vksProm": false,
+        "vksGrafana": false,
+        "vksFluentBit": false,
+        "vksCertMgr": false,
+        "vksOpa": false,
+        "vksIstio": false,
+        "vksHarbor": false,
+        "vksVelero": false
+      }
+    },
+    {
+      "id": "c2",
+      "name": "Staging",
+      "pools": [
+        {
+          "id": "c2-app",
+          "name": "App Tier",
+          "settings": {
+            "strategy": "manual",
+            "nodeCpu": 8,
+            "nodeRam": 32,
+            "headroom": 20,
+            "spareNodes": 1,
+            "costPerNode": "150"
+          },
+          "services": {
+            "dsKubeProxy": true,
+            "dsCni": true,
+            "addCoreDns": true
+          }
+        },
+        {
+          "id": "c2-db",
+          "name": "Data Tier",
+          "settings": {
+            "strategy": "manual",
+            "nodeCpu": 8,
+            "nodeRam": 32,
+            "headroom": 20,
+            "spareNodes": 1,
+            "costPerNode": "150"
+          },
+          "services": {
+            "dsKubeProxy": true,
+            "dsCni": true,
+            "addCoreDns": true
+          }
+        }
+      ],
+      "activePoolId": "c2-app",
+      "workloads": [
+        {
+          "id": 1014.0009651227708,
+          "poolId": "c2-app",
+          "namespace": "team-alpha",
+          "name": "app1-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1015.0000880284579,
+          "poolId": "c2-app",
+          "namespace": "team-alpha",
+          "name": "app1-Backend-API",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1016.0002021432014,
+          "poolId": "c2-db",
+          "namespace": "team-alpha",
+          "name": "app1-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        },
+        {
+          "id": 1017.0000412510601,
+          "poolId": "c2-app",
+          "namespace": "team-alpha",
+          "name": "app2-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1018.0007695073083,
+          "poolId": "c2-app",
+          "namespace": "team-alpha",
+          "name": "app2-Backend-API",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1019.0005172832879,
+          "poolId": "c2-db",
+          "namespace": "team-alpha",
+          "name": "app2-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        },
+        {
+          "id": 1020.0008815880886,
+          "poolId": "c2-app",
+          "namespace": "team-beta",
+          "name": "app1-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1021.0006255683624,
+          "poolId": "c2-app",
+          "namespace": "team-beta",
+          "name": "app1-Backend-API",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1022.0008491300543,
+          "poolId": "c2-db",
+          "namespace": "team-beta",
+          "name": "app1-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        },
+        {
+          "id": 1023.0001031703807,
+          "poolId": "c2-app",
+          "namespace": "team-beta",
+          "name": "app2-Frontend-UI",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 150,
+          "ram": 256,
+          "image": 50,
+          "storage": 0
+        },
+        {
+          "id": 1024.0003463788146,
+          "poolId": "c2-app",
+          "namespace": "team-beta",
+          "name": "app2-Backend-API",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 300,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        },
+        {
+          "id": 1025.0008663050087,
+          "poolId": "c2-db",
+          "namespace": "team-beta",
+          "name": "app2-PostgreSQL-DB",
+          "type": "StatefulSet",
+          "replicas": 1,
+          "cpu": 500,
+          "ram": 1024,
+          "image": 300,
+          "storage": 50
+        }
+      ],
+      "vksAddons": {
+        "vksAntrea": false,
+        "vksCilium": false,
+        "vksNsx": false,
+        "vksAko": false,
+        "vksContour": false,
+        "vksExtDns": false,
+        "vksProm": true,
+        "vksGrafana": false,
+        "vksFluentBit": false,
+        "vksCertMgr": true,
+        "vksOpa": false,
+        "vksIstio": false,
+        "vksHarbor": false,
+        "vksVelero": false
+      }
+    }
+  ]
+}

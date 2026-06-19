@@ -1,0 +1,16 @@
+{
+  "poolResults": [
+    {
+      "nodes": 5,
+      "recCpu": 4000,
+      "recRam": 16384,
+      "requiredAppCpu": 12120,
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 5,
+    "vcpu": 20,
+    "ramGib": 80
+  }
+}

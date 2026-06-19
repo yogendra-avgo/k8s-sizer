@@ -1,0 +1,15 @@
+{
+  "poolResults": [
+    {
+      "nodes": 1,
+      "spareNodes": 0,
+      "requiredAppCpu": 360,
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 1,
+    "vcpu": 4,
+    "ramGib": 16
+  }
+}

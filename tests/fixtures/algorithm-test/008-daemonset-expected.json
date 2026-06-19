@@ -1,0 +1,17 @@
+{
+  "poolResults": [
+    {
+      "nodes": 1,
+      "dsPods": [
+        { "name": "OS & Kubelet Reserved", "cpu": 150, "ram": 300, "category": "system" },
+        { "name": "kube-proxy",            "cpu": 100, "ram": 256, "category": "system" },
+        { "name": "Core CNI Plugin",       "cpu": 100, "ram": 100, "category": "system" },
+        { "name": "my-ds",                 "cpu": 200, "ram": 256, "category": "workload" }
+      ],
+      "pendingClusterPods": [
+        { "name": "CoreDNS", "cpu": 100, "ram": 100, "category": "addon" }
+      ],
+      "error": null
+    }
+  ]
+}

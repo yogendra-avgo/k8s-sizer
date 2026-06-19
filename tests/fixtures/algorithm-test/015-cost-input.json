@@ -1,0 +1,5 @@
+{
+  "name": "costPerCoreMonth=50 | spareNodes=0 | 1 workload → poolCost=200, totals.hasCost=true",
+  "pools": [{ "spareNodes": 0, "costPerCoreMonth": "50" }],
+  "workloads": [{ "replicas": 1, "cpu": 250, "ram": 512 }]
+}

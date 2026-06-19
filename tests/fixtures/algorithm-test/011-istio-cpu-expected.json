@@ -1,0 +1,10 @@
+{
+  "sidecarCpu": 100,
+  "sidecarRam": 128,
+  "poolResults": [
+    {
+      "requiredAppCpu": 1800,
+      "requiredAppRam": 3192
+    }
+  ]
+}

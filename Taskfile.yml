@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+tasks:
+  open:
+    desc: Open k8s-sizer in the browser
+    cmd: open dist/index.html
+
+  dev:
+    desc: Run development server
+    cmd: npm run dev
+
+  build:
+    desc: Run development server
+    cmds: 
+    - npm run build
+
+    
+  test:
+    desc: Run static structural tests for k8s-sizer
+    cmds: 
+    - npm run test
+    - npm run typecheck
+    - node tests/static-check.js
+
+
+  generate-samples:
+    desc: Regenerate sample JSON fixtures in k8s-sizer/tests/samples/
+    cmd: node tests/generate-samples.js

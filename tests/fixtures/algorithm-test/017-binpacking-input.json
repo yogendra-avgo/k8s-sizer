@@ -1,0 +1,8 @@
+{
+  "name": "workloads scheduled → pods distributed into nodeBins",
+  "pools": [{ "spareNodes": 0 }],
+  "workloads": [
+    { "name": "svc-a", "replicas": 2, "cpu": 300, "ram": 512 },
+    { "name": "svc-b", "replicas": 2, "cpu": 300, "ram": 512 }
+  ]
+}

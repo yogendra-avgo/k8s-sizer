@@ -1,0 +1,15 @@
+{
+  "poolResults": [
+    {
+      "nodes": 1,
+      "costPerCoreMonth": 50,
+      "poolCost": 200,
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 1,
+    "cost": 200,
+    "hasCost": true
+  }
+}

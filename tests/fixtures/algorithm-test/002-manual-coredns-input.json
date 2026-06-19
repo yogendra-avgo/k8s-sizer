@@ -1,0 +1,5 @@
+{
+  "name": "CoreDNS enabled, no app workloads → ≥1 node (cluster overhead needs somewhere to run)",
+  "pools": [{ "services": { "addCoreDns": true } }],
+  "workloads": []
+}

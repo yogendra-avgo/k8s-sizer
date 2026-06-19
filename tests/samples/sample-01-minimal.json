@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "activeClusterId": "c1",
+  "clusters": [
+    {
+      "id": "c1",
+      "name": "My Cluster",
+      "pools": [
+        {
+          "id": "p1",
+          "name": "Default Pool",
+          "settings": {
+            "strategy": "manual",
+            "nodeCpu": 4,
+            "nodeRam": 16,
+            "headroom": 20,
+            "spareNodes": 1,
+            "costPerNode": ""
+          },
+          "services": {
+            "dsKubeProxy": true,
+            "dsCni": true,
+            "addCoreDns": true
+          }
+        }
+      ],
+      "activePoolId": "p1",
+      "workloads": [
+        {
+          "id": 1001.0000764595077,
+          "poolId": "p1",
+          "namespace": "default",
+          "name": "my-app",
+          "type": "Deployment",
+          "replicas": 2,
+          "cpu": 250,
+          "ram": 512,
+          "image": 150,
+          "storage": 0
+        }
+      ],
+      "vksAddons": {
+        "vksAntrea": false,
+        "vksCilium": false,
+        "vksNsx": false,
+        "vksAko": false,
+        "vksContour": false,
+        "vksExtDns": false,
+        "vksProm": false,
+        "vksGrafana": false,
+        "vksFluentBit": false,
+        "vksCertMgr": false,
+        "vksOpa": false,
+        "vksIstio": false,
+        "vksHarbor": false,
+        "vksVelero": false
+      }
+    }
+  ]
+}

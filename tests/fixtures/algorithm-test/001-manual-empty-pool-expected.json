@@ -1,0 +1,17 @@
+{
+  "poolResults": [
+    {
+      "nodes": 0,
+      "requiredAppCpu": 0,
+      "requiredAppRam": 0,
+      "wlStorageSum": 0,
+      "error": null,
+      "poolCost": 0
+    }
+  ],
+  "totals": {
+    "nodes": 0,
+    "cost": 0,
+    "hasCost": false
+  }
+}

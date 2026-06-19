@@ -1,0 +1,13 @@
+{
+  "poolResults": [
+    {
+      "costPerCoreMonth": 0,
+      "poolCost": 0,
+      "error": null
+    }
+  ],
+  "totals": {
+    "cost": 0,
+    "hasCost": false
+  }
+}

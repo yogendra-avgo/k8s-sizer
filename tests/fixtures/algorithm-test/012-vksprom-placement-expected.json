@@ -1,0 +1,31 @@
+{
+  "poolResults": [
+    {
+      "name": "Pool 1",
+      "nodes": 2,
+      "dsPods": [
+        { "name": "OS & Kubelet Reserved", "cpu": 150, "ram": 300, "category": "system" },
+        { "name": "node-exporter",         "cpu": 50,  "ram": 64,  "category": "addon"  }
+      ],
+      "pendingClusterPods": [
+        { "name": "prometheus-server",  "cpu": 500, "ram": 1024, "category": "addon" },
+        { "name": "alertmanager",       "cpu": 100, "ram": 128,  "category": "addon" },
+        { "name": "kube-state-metrics", "cpu": 50,  "ram": 128,  "category": "addon" }
+      ],
+      "error": null
+    },
+    {
+      "name": "Pool 2",
+      "nodes": 0,
+      "dsPods": [
+        { "name": "OS & Kubelet Reserved", "cpu": 150, "ram": 300, "category": "system" },
+        { "name": "node-exporter",         "cpu": 50,  "ram": 64,  "category": "addon"  }
+      ],
+      "pendingClusterPods": [],
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 2
+  }
+}

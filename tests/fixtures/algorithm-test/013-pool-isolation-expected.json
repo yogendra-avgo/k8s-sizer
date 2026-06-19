@@ -1,0 +1,18 @@
+{
+  "poolResults": [
+    {
+      "nodes": 1,
+      "requiredAppCpu": 2520,
+      "error": null
+    },
+    {
+      "nodes": 0,
+      "requiredAppCpu": 0,
+      "pendingClusterPods": [],
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 1
+  }
+}

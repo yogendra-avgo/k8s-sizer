@@ -1,0 +1,5 @@
+{
+  "name": "no costPerNode configured → totals.hasCost=false",
+  "pools": [{}],
+  "workloads": []
+}

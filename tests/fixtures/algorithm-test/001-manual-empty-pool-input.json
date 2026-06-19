@@ -1,0 +1,5 @@
+{
+  "name": "empty pool, no services → 0 nodes",
+  "pools": [{ "services": {} }],
+  "workloads": []
+}

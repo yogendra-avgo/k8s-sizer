@@ -1,0 +1,18 @@
+{
+  "sidecarCpu": 100,
+  "sidecarRam": 128,
+  "poolResults": [
+    {
+      "nodes": 1,
+      "requiredAppCpu": 1800,
+      "pendingClusterPods": [
+        { "name": "CoreDNS",        "cpu": 100, "ram": 100,  "category": "addon" },
+        { "name": "istiod",         "cpu": 500, "ram": 1024, "category": "addon" },
+        { "name": "ingressgateway", "cpu": 200, "ram": 256,  "category": "addon" },
+        { "name": "workload-1",     "cpu": 350, "ram": 640,  "category": "workload" },
+        { "name": "workload-2",     "cpu": 350, "ram": 640,  "category": "workload" }
+      ],
+      "error": null
+    }
+  ]
+}

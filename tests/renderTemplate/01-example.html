@@ -1,0 +1,31 @@
+<!-- Main Application View Target -->
+<div id="target-container"></div>
+
+<!-- 1. The Child Item Template (e.g., individual tasks) -->
+<template id="task-tpl">
+    <li class="task-item">
+        <span data-bind="title">Task Title</span>
+        (<span data-bind="status">Pending</span>)
+    </li>
+</template>
+
+<!-- 2. The Nested Object Template (e.g., profile card) -->
+<template id="profile-tpl">
+    <div class="profile-card">
+        <strong>Manager:</strong> <span data-bind="name">Name</span>
+    </div>
+</template>
+
+<!-- 3. The Root/Parent Template -->
+<template id="dashboard-tpl">
+    <div class="dashboard">
+        <h1 data-bind="projectName">Project</h1>
+        
+        <!-- Nested Object Reference -->
+        <div data-bind="leader" data-template="profile-tpl"></div>
+        
+        <h3>Project Tasks</h3>
+        <!-- Nested Array/List Reference -->
+        <ul data-list="tasks" data-template="task-tpl"></ul>
+    </div>
+</template>

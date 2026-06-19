@@ -1,0 +1,5 @@
+{
+  "name": "DaemonSet → placed in per-node dsPods, absent from pendingClusterPods",
+  "pools": [{ "spareNodes": 0 }],
+  "workloads": [{ "type": "DaemonSet", "name": "my-ds", "cpu": 200, "ram": 256 }]
+}

@@ -1,0 +1,25 @@
+{
+  "poolResults": [
+    {
+      "nodes": 1,
+      "nodeBins": [
+        {
+          "id": 1,
+          "cpuUsed": 1650,
+          "ramUsed": 2804,
+          "pods": [
+            { "name": "OS & Kubelet Reserved", "cpu": 150, "ram": 300, "category": "system"   },
+            { "name": "kube-proxy",            "cpu": 100, "ram": 256, "category": "system"   },
+            { "name": "Core CNI Plugin",       "cpu": 100, "ram": 100, "category": "system"   },
+            { "name": "svc-a-1",               "cpu": 300, "ram": 512, "category": "workload" },
+            { "name": "svc-a-2",               "cpu": 300, "ram": 512, "category": "workload" },
+            { "name": "svc-b-1",               "cpu": 300, "ram": 512, "category": "workload" },
+            { "name": "svc-b-2",               "cpu": 300, "ram": 512, "category": "workload" },
+            { "name": "CoreDNS",               "cpu": 100, "ram": 100, "category": "addon"    }
+          ]
+        }
+      ],
+      "error": null
+    }
+  ]
+}

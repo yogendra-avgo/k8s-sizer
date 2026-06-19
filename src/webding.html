@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Local Font Icons</title>
+  <style>
+    /* Base utility classes for local icon fonts */
+    .icon-webdings {
+      font-family: "Webdings", sans-serif;
+      font-style: normal;
+      display: inline-block;
+      line-height: 1;
+    }
+    
+    .icon-wingdings {
+      font-family: "Wingdings", "Zapf Dingbats", sans-serif;
+      font-style: normal;
+      display: inline-block;
+      line-height: 1;
+    }
+
+    /* Helper utility classes for common icons */
+    .icon-home::before      { content: "H"; font-family: "Webdings"; font-style:normal; }
+    .icon-search::before    { content: "L"; font-family: "Webdings"; font-style:normal; }
+    .icon-envelope::before  { content: "Envelope"; font-family: "Webdings"; font-style:normal; } /* Renders an envelope */
+    .icon-gear::before      { content: "X"; font-family: "Webdings"; font-style:normal; }
+    .icon-checkmark::before { content: "ü"; font-family: "Wingdings"; font-style:normal; }
+    .icon-cross::before     { content: "û"; font-family: "Wingdings"; font-style:normal; }
+    .icon-phone::before     { content: "("; font-family: "Wingdings"; font-style:normal; }
+
+    /* Optional styling for your layout */
+    .icon-large { font-size: 48px; }
+    .blue-icon { color: #0066cc; }
+  </style>
+</head>
+<body>
+
+  <h2>Method A: Using Class Names (Recommended)</h2>
+  <i class="icon-home icon-large blue-icon"></i> Home <br><br>
+  <i class="icon-search icon-large"></i> Search <br><br>
+  <i class="icon-gear icon-large"></i> Settings <br><br>
+  <i class="icon-checkmark icon-large" style="color: green;"></i> Success
+
+  <h2>Method B: Inline Text Mapping</h2>
+  <!-- You can type characters directly into an element with the font class -->
+  <span class="icon-webdings icon-large">i</span> (Information Bullet)<br><br>
+  <span class="icon-wingdings icon-large">A</span> (Victory/Peace Sign)
+
+</body>
+</html>

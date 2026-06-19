@@ -1,0 +1,6 @@
+{
+  "name": "vksIstio enabled → requiredAppCpu higher than without sidecars (2×350m×1.2 = 840m)",
+  "pools": [{ "spareNodes": 0 }],
+  "workloads": [{ "replicas": 2, "cpu": 250, "ram": 512 }],
+  "addons": { "vksIstio": true }
+}

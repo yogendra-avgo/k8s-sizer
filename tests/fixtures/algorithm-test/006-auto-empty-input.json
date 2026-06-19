@@ -1,0 +1,5 @@
+{
+  "name": "auto strategy | no workloads, no services → 0 nodes",
+  "pools": [{ "strategy": "auto", "services": {} }],
+  "workloads": []
+}

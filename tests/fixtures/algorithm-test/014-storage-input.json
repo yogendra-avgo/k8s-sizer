@@ -1,0 +1,5 @@
+{
+  "name": "StatefulSet 3×50GiB storage → wlStorageSum=150",
+  "pools": [{ "spareNodes": 0 }],
+  "workloads": [{ "type": "StatefulSet", "replicas": 3, "storage": 50 }]
+}

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kubernetes Sizing Tool (VKS Edition)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body x-data>
+
+<!-- CLUSTER SIDEBAR -->
+<aside class="cluster-sidebar no-print">
+    <div class="sidebar-actions">
+        <button class="sidebar-action-btn" title="Import JSON" @click="document.getElementById('importJson').click()">📥 JSON</button>
+        <button class="sidebar-action-btn" title="Export JSON" @click="$store.app.exportJSON()">📤 JSON</button>
+        <button class="sidebar-action-btn" title="Import Workload CSV" @click="document.getElementById('csvFile').click()">📥 CSV</button>
+        <button class="sidebar-action-btn" title="Export Workload CSV" @click="$store.app.exportWorkloadsCSV('cluster')">📤 CSV</button>
+        <input type="file" id="importJson" accept=".json" class="hidden" @change="$store.app.importJSON($event)">
+    </div>
+    <div class="sidebar-header">
+        <span class="sidebar-title">Clusters</span>
+        <button class="sidebar-add-btn" @click="$store.app.addCluster()">➕ New</button>
+    </div>
+    <ul id="cluster-list">
+        <template x-for="c in $store.app.clusters" :key="c.id">
+            <li class="cluster-item"
+                :class="{ active: c.id === $store.app.activeClusterId }"
+                @click="$store.app.switchCluster(c.id)">
+                <span class="cluster-name"
+                      title="Double-click to rename"
+                      x-text="c.name"
+                      @dblclick="$store.app.renameCluster(c.id)"></span>
+                <div class="cluster-actions">
+                    <button title="Rename" @click.stop="$store.app.renameCluster(c.id)">✏️</button>
+                    <button title="Clone cluster" @click.stop="$store.app.cloneCluster(c.id)">🐑</button>
+                    <button class="danger" title="Delete" @click.stop="$store.app.deleteCluster(c.id)">🗑️</button>
+                </div>
+            </li>
+        </template>
+    </ul>
+</aside>
+
+<div class="main-content">
+<div class="container">
+
+    <!-- TOP BAR -->
+    <div class="topbar no-print">
+        <h1 class="topbar-title">Kubernetes Sizing Tool (VKS Edition)</h1>
+    </div>
+
+    <!-- ── EDITOR VIEW ──────────────────────────────────────────── -->
+    <div x-show="$store.app.view === 'editor'">
+
+    <div class="cluster-status">
+        Active Cluster: <strong class="text-primary" x-text="$store.app.activeCluster?.name ?? ''"></strong>
+    </div>
+
+    <p class="help-text no-print intro-hint">Design isolated worker node environments per cluster. Each cluster has its own pools, add-ons, and workloads.</p>
+
+    <!-- CLUSTER NETWORK FABRIC -->
+    <div class="panel cluster-config-panel no-print">
+        <h2>Cluster Network Fabric</h2>
+        <div class="grid grid--cluster-config">
+
+            <!-- Platform DaemonSets -->
+            <div>
+                <h4>Platform DaemonSets <span class="help-text help-text--inline">— run on every node in every pool</span></h4>
+                <template x-for="svc in APP_CONFIG.platformServices.nodeLevel" :key="svc.id">
+                    <label class="checkbox-group">
+                        <input type="checkbox"
+                               :checked="$store.app.clusterDaemonSets[svc.id]"
+                               @change="$store.app.setClusterDaemonSet(svc.id, $event.target.checked)">
+                        <span x-text="`[${svc.namespace}] ${svc.label} (${svc.cpu}m / ${svc.ram}Mi)`"></span>
+                    </label>
+                </template>
+                <label class="checkbox-group">
+                    <input type="checkbox" checked disabled>
+                    <span x-text="`${APP_CONFIG.platformServices.reserved.label} (${APP_CONFIG.platformServices.reserved.cpu}m / ${APP_CONFIG.platformServices.reserved.ram}Mi)`"></span>
+                </label>
+            </div>
+
+            <!-- CoreDNS -->
+            <div>
+                <h4>CoreDNS <span class="badge deployment badge--xs">Deploy</span></h4>
+                <p class="help-text">Single instance — select which pool hosts it.</p>
+                <div class="coredns-row">
+                    <label class="checkbox-group">
+                        <input type="checkbox"
+                               :checked="!!$store.app.coreDnsPoolId"
+                               @change="$store.app.setCoreDnsPool($event.target.checked ? ($store.app.pools[0]?.id ?? '') : '')">
+                        <span>Enabled</span>
+                    </label>
+                    <select x-show="$store.app.coreDnsPoolId"
+                            :value="$store.app.coreDnsPoolId"
+                            @change="$store.app.setCoreDnsPool($event.target.value)">
+                        <template x-for="pool in $store.app.pools" :key="pool.id">
+                            <option :value="pool.id" x-text="pool.name"></option>
+                        </template>
+                    </select>
+                </div>
+                <p class="help-text coredns-info" x-show="$store.app.coreDnsPoolId"
+                   x-text="`[kube-system] CoreDNS (100m / 100Mi) → ${$store.app.pools.find(p => p.id === $store.app.coreDnsPoolId)?.name ?? ''}`"></p>
+            </div>
+
+            <!-- CNI & Service Mesh -->
+            <div>
+                <h4>CNI &amp; Service Mesh <span class="help-text help-text--inline">— cluster-wide</span></h4>
+                <template x-for="cat in $store.app.clusterAddonCategories" :key="cat.category">
+                    <div>
+                        <template x-for="addon in cat.addons" :key="addon.id">
+                            <div class="addon-item">
+                                <label class="checkbox-group">
+                                    <input type="checkbox" x-model="$store.app.globalVksAddons[addon.id]">
+                                    <span class="addon-label-name" x-text="addon.label"></span>
+                                    <span class="addon-label-ns" x-text="`[${addon.ns}]`"></span>
+                                    <span x-show="addon.sidecar" class="badge addon"
+                                          x-text="addon.sidecar ? `Sidecar (+${addon.sidecar.cpu}m/+${addon.sidecar.ram}Mi per Pod, all pools)` : ''"></span>
+                                </label>
+                                <ul class="component-list">
+                                    <template x-for="comp in addon.components" :key="comp.name">
+                                        <li>
+                                            <span x-text="`${comp.name}: ${comp.cpu}m / ${comp.ram}Mi`"></span>
+                                            <span class="badge badge--xs" :class="comp.isNodeLevel ? 'daemonset' : 'deployment'"
+                                                  x-text="comp.isNodeLevel ? 'DS – all nodes' : 'Deploy – Pool 1'"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- POOL TABS -->
+    <div class="tabs no-print">
+        <template x-for="pool in $store.app.pools" :key="pool.id">
+            <button class="tab-btn"
+                    :class="{ active: pool.id === $store.app.activePoolId }"
+                    @click="$store.app.selectPool(pool.id)"
+                    @dblclick.stop="$store.app.renamePool(pool.id)"
+                    x-text="pool.name"></button>
+        </template>
+        <button class="tab-btn add-pool" @click="$store.app.createNewPool()">+ Add Node Pool</button>
+    </div>
+
+    <div class="grid no-print">
+        <!-- 1. Pool Settings -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>1. Pool &amp; Node Settings</h2>
+                <div class="panel-header-actions">
+                    <button class="secondary small"
+                            x-show="$store.app.clusters.length > 1"
+                            title="Copy this pool and its workloads to another cluster"
+                            @click="$store.app._transferPool(true)">📋 Copy Pool To…</button>
+                    <button class="secondary small"
+                            x-show="$store.app.clusters.length > 1 && $store.app.pools.length > 1"
+                            title="Move this pool and its workloads to another cluster"
+                            @click="$store.app._transferPool(false)">✂️ Move Pool To…</button>
+                    <button class="secondary small btn-danger"
+                            x-show="$store.app.pools.length > 1"
+                            @click="$store.app.deleteCurrentPool()">🗑️ Delete Pool</button>
+                </div>
+            </div>
+
+            <label>Node Sizing Strategy</label>
+            <select x-model="$store.app.activePool.settings.strategy">
+                <option value="manual">Manual (I know my worker node size)</option>
+                <option value="auto">Auto (Calculate best node size for me)</option>
+            </select>
+
+            <div x-show="$store.app.activePool?.settings.strategy === 'manual'">
+                <label>Preferred Node vCPU</label>
+                <input type="number" x-model.number="$store.app.activePool.settings.nodeCpu" min="1">
+                <label>Preferred Node RAM (GiB)</label>
+                <input type="number" x-model.number="$store.app.activePool.settings.nodeRam" min="1">
+            </div>
+
+            <div class="grid grid--tight">
+                <div>
+                    <label>Pool Headroom (%)</label>
+                    <input type="number" x-model.number="$store.app.activePool.settings.headroom" min="0" max="100">
+                </div>
+                <div>
+                    <label>Spare Nodes (HA Space)</label>
+                    <select x-model.number="$store.app.activePool.settings.spareNodes">
+                        <option value="0">0 (No Space)</option>
+                        <option value="1">1 (N+1 HA)</option>
+                        <option value="2">2 (N+2 HA)</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Cost per Core / Month ($) <span class="help-text help-text--inline">optional — used in comparison table</span></label>
+            <input type="number" x-model="$store.app.activePool.settings.costPerCoreMonth" min="0" placeholder="e.g., 20">
+        </div>
+
+        <!-- 2. Pool Add-ons -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>2. Add-ons for this Pool</h2>
+                <div class="flex-actions addon-controls">
+                    <button class="secondary small" @click="$store.app.toggleAllPoolAddons(true)">☑️ Select All</button>
+                    <button class="secondary small" @click="$store.app.toggleAllPoolAddons(false)">⬜ Unselect All</button>
+                </div>
+            </div>
+            <span class="help-text addons-description">DaemonSet add-ons run on every node in this pool. Deployment add-ons are placed in this pool.</span>
+
+            <template x-for="cat in $store.app.poolAddonCategories" :key="cat.category">
+                <div>
+                    <h4 class="addon-category-heading" x-text="cat.category"></h4>
+                    <template x-for="addon in cat.addons" :key="addon.id">
+                        <div class="addon-item">
+                            <label class="checkbox-group">
+                                <input type="checkbox" x-model="$store.app.activePool.addons[addon.id]">
+                                <span class="addon-label-name" x-text="addon.label"></span>
+                                <span class="addon-label-ns" x-text="`[${addon.ns}]`"></span>
+                            </label>
+                            <ul class="component-list">
+                                <template x-for="comp in addon.components" :key="comp.name">
+                                    <li>
+                                        <span x-text="`${comp.name}: ${comp.cpu}m / ${comp.ram}Mi`"></span>
+                                        <span class="badge badge--xs" :class="comp.isNodeLevel ? 'daemonset' : 'deployment'"
+                                              x-text="comp.isNodeLevel ? 'DS' : 'Deploy'"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <hr class="no-print">
+
+    <!-- 3. Workloads -->
+    <div class="panel no-print">
+        <div class="active-pool-indicator"
+             x-text="`Target: ${$store.app.activePool?.name ?? 'Pool'}`"></div>
+        <h2>3. Add &amp; Edit Workloads</h2>
+
+        <div class="wl-panel-cols">
+            <!-- ── Column 1: Add / Edit Manually ── -->
+            <div class="wl-col-form">
+                <div class="template-box">
+                    <strong>Add / Edit Manually</strong>
+                    <div class="grid grid--tight">
+                        <div><label>Namespace</label><input type="text" x-model="$store.app.wlForm.namespace"></div>
+                        <div><label>Workload Name</label><input type="text" id="wlName" x-model="$store.app.wlForm.name" placeholder="e.g., backend-api"></div>
+                    </div>
+                    <div class="grid grid--tight">
+                        <div>
+                            <label>Type</label>
+                            <select x-model="$store.app.wlForm.type">
+                                <option value="Deployment">Deployment</option>
+                                <option value="StatefulSet">StatefulSet</option>
+                                <option value="DaemonSet">DaemonSet</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Replicas</label>
+                            <input type="number" x-model.number="$store.app.wlForm.replicas"
+                                   x-show="$store.app.wlForm.type !== 'DaemonSet'" min="1">
+                            <span class="help-text text-daemonset"
+                                  x-show="$store.app.wlForm.type === 'DaemonSet'">Calculated 1 per node</span>
+                        </div>
+                        <div><label>CPU per Pod (m)</label><input type="number" x-model.number="$store.app.wlForm.cpu"></div>
+                        <div><label>RAM per Pod (Mi)</label><input type="number" x-model.number="$store.app.wlForm.ram"></div>
+                        <div><label>Image (Mi)</label><input type="number" x-model.number="$store.app.wlForm.image"></div>
+                        <div><label>Storage (Gi)</label><input type="number" x-model.number="$store.app.wlForm.storage"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button @click="$store.app.saveWorkload()" class="btn-m0">
+                            <span x-text="$store.app.editingWorkloadId ? '🔄' : '➕'"></span>
+                            <span x-text="$store.app.editingWorkloadId ? 'Update Workload' : `Add Workload to ${$store.app.activePool?.name ?? 'Pool'}`"></span>
+                        </button>
+                        <button x-show="$store.app.editingWorkloadId"
+                                class="secondary btn-m0"
+                                @click="$store.app.cancelEdit()">✖️ Cancel Edit</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Column 2: Quick Add Templates + Workload Library ── -->
+            <div class="wl-col-panels">
+                <!-- Shared namespace/prefix inputs for both right-column panels -->
+                <div class="tpl-ns-bar">
+                    <div><input type="text" id="tplNamespace" placeholder="Namespace (e.g., prod-ns)" value="default"></div>
+                    <div><input type="text" id="tplPrefix" placeholder="Prefix (e.g., app1-)"></div>
+                </div>
+
+                <!-- Quick Add Templates -->
+                <div class="template-box" :style="$store.app.editingWorkloadId ? 'opacity:0.5' : ''">
+                    <strong>⚡ Quick Add Template</strong>
+                    <div class="flex-actions tpl-buttons-row">
+                        <template x-for="[key, tpl] in Object.entries(APP_CONFIG.templates)" :key="key">
+                            <button type="button" class="secondary small"
+                                    @click="$store.app.addTemplate(key)"
+                                    x-text="tpl.label"></button>
+                        </template>
+                    </div>
+                    <hr class="tpl-divider">
+                    <div class="quick-add-grid">
+                        <template x-for="type in ['Deployment','StatefulSet','DaemonSet']" :key="type">
+                            <div class="quick-add-group">
+                                <span class="quick-add-label" x-text="type"></span>
+                                <template x-for="size in ['small','medium','large']" :key="size">
+                                    <button type="button" class="secondary small"
+                                            @click="$store.app.addSingleWorkload(type, size)">
+                                        <span x-text="type === 'Deployment' ? '📦' : type === 'StatefulSet' ? '🗄️' : '📋'"></span>
+                                        <span x-text="size === 'small' ? 'Small 500Mi' : size === 'medium' ? 'Medium 2Gi' : 'Large 4Gi'"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Workload Library launcher -->
+                <div class="template-box lib-launcher-box">
+                    <div class="lib-launcher-content">
+                        <div>
+                            <strong>📚 Workload Library</strong>
+                            <span class="help-text">Browse and multi-select pre-configured application stacks.</span>
+                        </div>
+                        <button type="button" class="lib-browse-btn"
+                                @click="$store.app.openLibDialog()">Browse Library</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workload Table -->
+    <div class="panel" id="workloadsSection">
+        <div class="section-header">
+            <h2 class="section-title">Workloads in All Pools</h2>
+            <div class="section-toolbar">
+                <button class="secondary small no-print btn-m0" @click="$store.app.clearWorkloads()">🗑️ Clear All</button>
+            </div>
+        </div>
+        <table id="workloadTable">
+            <thead>
+                <tr>
+                    <th>Pool</th><th>Namespace</th><th>Name</th><th>Type</th><th>Rplcs</th><th>CPU(m)</th><th>RAM(Mi)</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Empty state -->
+                <tr x-show="$store.app.workloadRows.length === 0" class="workload-empty">
+                    <td colspan="8">No workloads added yet. Use the form above or import CSV.</td>
+                </tr>
+                <!-- Flat row array: pool-header → ns-header → workload rows -->
+                <template x-for="row in $store.app.workloadRows" :key="row.id">
+                    <tr :class="{
+                        'pool-group-header': row.rowType === 'pool',
+                        'ns-group-header':   row.rowType === 'ns',
+                        'wl-row--editing':   row.rowType === 'wl' && row.wl.id === $store.app.editingWorkloadId,
+                        'wl-row--active':    row.rowType === 'wl' && row.wl.poolId === $store.app.activePoolId
+                    }">
+                        <!-- Pool / namespace group header: 2 cells -->
+                        <template x-if="row.rowType === 'pool' || row.rowType === 'ns'">
+                            <td :colspan="7" :class="row.rowType === 'ns' ? 'ns-header-cell' : ''">
+                                <span class="badge" :class="row.rowType === 'pool' ? 'pool' : 'namespace'" x-text="row.label"></span>
+                                <span class="wl-count" x-text="`${row.count} workload(s)`"></span>
+                            </td>
+                        </template>
+                        <template x-if="row.rowType === 'pool' || row.rowType === 'ns'">
+                            <td class="cell-right">
+                                <button class="icon-btn export"
+                                        @click="$store.app.exportWorkloadsByRow(row)"
+                                        :title="row.rowType === 'pool'
+                                            ? `Export workloads in pool '${row.label}' as CSV`
+                                            : `Export workloads in namespace '${row.label}' (pool: ${row.pool.name}) as CSV`">📤</button>
+                            </td>
+                        </template>
+
+                        <!-- Workload row: 8 cells -->
+                        <template x-if="row.rowType === 'wl'">
+                            <td><span class="badge pool" x-text="row.pool.name"></span></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td><span class="badge namespace" x-text="row.wl.namespace || 'default'"></span></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td x-text="row.wl.name"></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td><span class="badge" :class="row.wl.type.toLowerCase()" x-text="row.wl.type"></span></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td x-text="row.wl.replicas"></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td x-text="row.wl.cpu"></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td x-text="row.wl.ram"></td>
+                        </template>
+                        <template x-if="row.rowType === 'wl'">
+                            <td>
+                                <div class="wl-actions">
+                                    <button class="warning small" @click="$store.app.editWorkload(row.wl.id)">✏️ Edit</button>
+                                    <button class="secondary small" @click="$store.app.removeWorkload(row.wl.id)">✖️ Remove</button>
+                                </div>
+                            </td>
+                        </template>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel results" id="resultsPanel" x-show="$store.app.showResults">
+        <div class="results-header">
+            <h2 class="section-title">Sizing Recommendation</h2>
+            <button class="secondary small no-print btn-m0" onclick="window.print()" title="Print or save as PDF&#10;Opens browser print dialog — choose 'Save as PDF'">🖨️ Save as PDF</button>
+        </div>
+        <div id="resultsContent"></div>
+    </div>
+
+    </div><!-- /editor view -->
+
+    <!-- ── PRESENTER VIEW ──────────────────────────────────────────── -->
+    <div x-show="$store.app.view === 'presenter'" class="presenter-view">
+
+        <!-- Toolbar -->
+        <div class="presenter-header">
+            <div>
+                <strong>All Clusters Overview</strong>
+                <span class="help-text"
+                      x-text="`${$store.app.clusters.length} cluster(s) — calculated on open`"></span>
+            </div>
+            <div class="flex-actions">
+                <button class="secondary" onclick="window.print()">🖨️ Save as PDF</button>
+            </div>
+        </div>
+
+        <!-- GLOBAL SUMMARY TABLE -->
+        <div class="presenter-global-summary">
+            <h3>Infrastructure Summary</h3>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Cluster</th>
+                        <th>Node Pool</th>
+                        <th>Pod Count</th>
+                        <th>Nodes</th>
+                        <th>CPU (vCPU)</th>
+                        <th>RAM (GiB)</th>
+                        <th>Storage (Gi)</th>
+                        <th>Cost ($/mo)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="row in $store.app.presenterSummaryTable" :key="`${row.clusterName}-${row.poolName}`">
+                        <tr :class="{
+                            'summary-row--pool': row.type === 'pool',
+                            'summary-row--cluster': row.type === 'cluster-summary',
+                            'summary-row--grand-total': row.type === 'grand-total'
+                        }">
+                            <td class="summary-cell--cluster" x-text="row.clusterName"></td>
+                            <td class="summary-cell--pool" x-text="row.poolName"></td>
+                            <td class="summary-cell--number" x-text="row.podCount"></td>
+                            <td class="summary-cell--number" x-text="row.nodes"></td>
+                            <td class="summary-cell--number" x-text="row.cpu"></td>
+                            <td class="summary-cell--number" x-text="row.ram"></td>
+                            <td class="summary-cell--number" x-text="row.storage"></td>
+                            <td class="summary-cell--number" x-text="`$${Math.round(row.cost).toLocaleString()}`"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- One block per cluster -->
+        <template x-for="cr in $store.app.presenterAllResults" :key="cr.cluster.id">
+            <div class="presenter-cluster-block">
+
+                <!-- Cluster name heading -->
+                <h2 class="presenter-cluster-name" x-text="cr.cluster.name"></h2>
+
+                <!-- Cluster config bar -->
+                <div class="presenter-config-bar">
+                    <span class="presenter-config-label">Cluster Config:</span>
+                    <template x-for="svc in cr.clusterDaemonSets" :key="svc.id">
+                        <span class="badge daemonset badge--xs" x-text="svc.label"></span>
+                    </template>
+                    <span x-show="cr.coreDnsPoolName" class="badge deployment badge--xs"
+                          x-text="`CoreDNS → ${cr.coreDnsPoolName}`"></span>
+                    <template x-for="addonName in cr.enabledClusterAddons" :key="addonName">
+                        <span class="badge addon badge--xs" x-text="addonName"></span>
+                    </template>
+                    <span x-show="cr.sidecarCpu > 0" class="badge addon badge--xs"
+                          x-text="`Istio sidecar: +${cr.sidecarCpu}m/+${cr.sidecarRam}Mi per pod`"></span>
+                </div>
+
+                <!-- Cluster totals -->
+                <div class="presenter-totals">
+                    <div class="presenter-total-stat">
+                        <span class="stat-value" x-text="cr.totals.nodes"></span>
+                        <span class="stat-label">Total Nodes</span>
+                    </div>
+                    <div class="presenter-total-stat">
+                        <span class="stat-value" x-text="`${cr.totals.vcpu} vCPU`"></span>
+                        <span class="stat-label">Total Compute</span>
+                    </div>
+                    <div class="presenter-total-stat">
+                        <span class="stat-value" x-text="`${cr.totals.ramGib} GiB`"></span>
+                        <span class="stat-label">Total RAM</span>
+                    </div>
+                    <div class="presenter-total-stat" x-show="cr.totals.hasCost">
+                        <span class="stat-value" x-text="`$${cr.totals.cost.toLocaleString()}/mo`"></span>
+                        <span class="stat-label">Est. Monthly Cost</span>
+                    </div>
+                </div>
+
+                <!-- Pool details table -->
+                <table class="presenter-pool-table">
+                    <thead>
+                        <tr>
+                            <th>Pool Details</th>
+                            <template x-for="item in cr.poolsWithResults" :key="item.pool.id">
+                                <th x-text="item.pool.name"></th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Node Config -->
+                        <tr>
+                            <td class="pool-table-label">Node Config</td>
+                            <template x-for="item in cr.poolsWithResults" :key="item.pool.id">
+                                <td>
+                                    <div x-show="item.pool.settings.strategy === 'manual'"
+                                         x-text="`Manual: ${item.pool.settings.nodeCpu} vCPU / ${item.pool.settings.nodeRam} GiB`"></div>
+                                    <div x-show="item.pool.settings.strategy === 'auto'">Auto-sized</div>
+                                    <div class="help-text" x-text="`Headroom ${item.pool.settings.headroom}%, N+${item.pool.settings.spareNodes}`"></div>
+                                    <div class="help-text" x-show="item.pool.settings.costPerCoreMonth"
+                                         x-text="`$${item.pool.settings.costPerCoreMonth}/core/mo`"></div>
+                                </td>
+                            </template>
+                        </tr>
+
+                        <!-- Add-ons -->
+                        <tr>
+                            <td class="pool-table-label">Add-ons</td>
+                            <template x-for="item in cr.poolsWithResults" :key="item.pool.id">
+                                <td>
+                                    <template x-if="item.enabledAddons.length > 0">
+                                        <div>
+                                            <template x-for="name in item.enabledAddons" :key="name">
+                                                <span class="presenter-addon-badge" x-text="name"></span>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <span x-show="item.enabledAddons.length === 0" class="help-text">—</span>
+                                </td>
+                            </template>
+                        </tr>
+
+                        <!-- Workloads -->
+                        <tr>
+                            <td class="pool-table-label">Workloads</td>
+                            <template x-for="item in cr.poolsWithResults" :key="item.pool.id">
+                                <td>
+                                    <div x-show="item.poolWorkloads.length === 0" class="help-text">No workloads</div>
+                                    <template x-for="wl in item.poolWorkloads" :key="wl.id">
+                                        <div class="presenter-wl-row">
+                                            <span class="badge badge--xs" :class="wl.type.toLowerCase()" x-text="wl.type[0]"></span>
+                                            <span class="presenter-wl-name" x-text="wl.name"></span>
+                                            <span class="help-text presenter-wl-metrics"
+                                                  x-text="`${wl.type === 'DaemonSet' ? 'DS' : `×${wl.replicas}`} · ${wl.cpu}m/${wl.ram}Mi`"></span>
+                                        </div>
+                                    </template>
+                                </td>
+                            </template>
+                        </tr>
+
+                        <!-- Sizing Result -->
+                        <tr>
+                            <td class="pool-table-label">Sizing Result</td>
+                            <template x-for="item in cr.poolsWithResults" :key="item.pool.id">
+                                <td>
+                                    <div class="presenter-result-nodes">
+                                        <span class="node-count-value" x-text="item.pr.nodes"></span>
+                                        <span> nodes</span>
+                                    </div>
+                                    <div class="help-text" x-text="`${(item.pr.recCpu/1000).toFixed(0)} vCPU / ${(item.pr.recRam/1024).toFixed(0)} GiB per node`"></div>
+                                    <div class="help-text" x-show="item.pr.costPerCoreMonth > 0"
+                                         x-text="`$${item.pr.poolCost?.toLocaleString()}/mo`"></div>
+                                    <div class="help-text text-danger" x-show="item.pr.error" x-text="item.pr.error"></div>
+                                </td>
+                            </template>
+                        </tr>
+
+                        <!-- Node Visualization -->
+                        <tr>
+                            <td class="pool-table-label">Node Visualization</td>
+                            <template x-for="item in cr.poolsWithResults" :key="item.pool.id">
+                                <td class="pool-table-viz" x-html="item.visHtml"></td>
+                            </template>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </template>
+
+        <!-- Empty state -->
+        <div x-show="$store.app.presenterAllResults.length === 0" class="help-text">
+            No clusters to display. Add workloads in the Editor and switch back to Presenter View.
+        </div>
+
+    </div><!-- /presenter view -->
+
+</div><!-- /container -->
+</div><!-- /main-content -->
+
+<!-- Help Dialog -->
+<dialog id="helpDialog" class="help-dialog">
+    <div class="help-dialog-header">
+        <h2 class="help-dialog-title">Help &amp; Documentation</h2>
+        <button onclick="document.getElementById('helpDialog').close()" class="help-dialog-close">×</button>
+    </div>
+    <div class="help-dialog-body">
+        <h3>Getting Started</h3>
+        <p>This tool sizes Kubernetes worker node infrastructure. Basic workflow:</p>
+        <ul>
+            <li><strong>Select / create a cluster</strong> in the left sidebar — use "+ New" to add one (Dev, Staging, Prod, etc.)</li>
+            <li><strong>Configure node pools</strong> — one pool per node type (e.g., general, GPU, high-mem). Each pool sizes independently.</li>
+            <li><strong>Select add-ons</strong> (Section 3) — picks VKS platform add-ons to account for their resource overhead.</li>
+            <li><strong>Add workloads</strong> (Section 4) — describe your application pods by CPU, RAM, and replica count.</li>
+            <li><strong>Click Calculate</strong> — get node count + instance size recommendations with bin-packing visualization.</li>
+        </ul>
+        <div class="tip">After calculating all clusters, a <strong>cross-cluster comparison table</strong> appears in the results section — switch between clusters and calculate each one to populate it.</div>
+
+        <h3>Multiple Clusters</h3>
+        <p>Use the left sidebar to model independent clusters (e.g., Dev, Staging, Prod, DR):</p>
+        <ul>
+            <li>Click a cluster name to <strong>switch</strong> to it — all forms update to that cluster's state.</li>
+            <li>Click <strong>+ New</strong> to add a blank cluster.</li>
+            <li>Double-click a name or click ✏ to <strong>rename</strong> it.</li>
+            <li>Click 🗑 to <strong>delete</strong> (requires 2+ clusters).</li>
+            <li>Each cluster is <strong>fully independent</strong>: its own pools, add-ons, and workloads.</li>
+            <li>The comparison table in the results section shows all calculated clusters side-by-side.</li>
+        </ul>
+
+        <h3>Node Pools</h3>
+        <p>Each pool models a group of identically-sized worker nodes:</p>
+        <ul>
+            <li><strong>Manual strategy</strong>: You specify node vCPU and RAM; the tool calculates how many nodes you need.</li>
+            <li><strong>Auto strategy</strong>: The tool picks the optimal instance size (snaps to standard sizes: 2/4/8/16/32/64 vCPU, 4/8/16/32/64/128/256 GiB RAM).</li>
+            <li><strong>Headroom %</strong>: Buffer above your workload requests. 20% means workloads may use at most ~80% of capacity. Prevents node resource exhaustion.</li>
+            <li><strong>Spare Nodes</strong>: Extra empty nodes kept ready for rolling upgrades or node failures. N+1 = 1 extra, N+2 = 2 extra.</li>
+            <li><strong>Cost / node / month</strong>: Optional dollar amount. Used to estimate total cluster cost in the comparison table.</li>
+        </ul>
+
+        <h3>Platform Services &amp; Add-ons</h3>
+        <ul>
+            <li><span class="badge daemonset badge--sm">DS</span> <strong>DaemonSet services</strong> run on <em>every</em> node — their overhead scales with node count.</li>
+            <li><span class="badge deployment badge--sm">Deploy</span> <strong>Cluster-level services</strong> run once per cluster — overhead doesn't scale with node count.</li>
+            <li><strong>VKS Add-ons</strong> (Section 3) are global per cluster. Cluster-level components are placed in Pool 1 only.</li>
+            <li><strong>Istio sidecar injection</strong>: If enabled, +100m CPU / +128Mi RAM is added to <em>every</em> application pod.</li>
+        </ul>
+
+        <h3>Workloads</h3>
+        <ul>
+            <li><strong>CPU</strong>: Millicores (m). 1000m = 1 vCPU. A typical microservice uses 100–500m.</li>
+            <li><strong>RAM</strong>: Mebibytes (Mi). 1024Mi = 1 GiB. A typical microservice uses 256–2048Mi.</li>
+            <li><strong>DaemonSet</strong>: One pod per node; replica count is implicit (not configurable).</li>
+            <li><strong>Deployment / StatefulSet</strong>: Replica count specifies total pod instances.</li>
+            <li><strong>Image size</strong>: For reference only — not used in node sizing math.</li>
+            <li><strong>Storage</strong>: Persistent volume request per pod replica. Shown in global summary.</li>
+        </ul>
+
+        <h3>Templates &amp; CSV Import</h3>
+        <p>Quick templates add a realistic workload set to the active pool:</p>
+        <ul>
+            <li><strong>3-Tier Web App</strong>: Frontend (2×150m/256Mi), Backend API (2×300m/512Mi), PostgreSQL (1×500m/1Gi)</li>
+            <li><strong>Microservices</strong>: API Gateway, Auth, User service (2–3 replicas each), Redis (3 replicas)</li>
+        </ul>
+        <p>CSV import format — first row can be a header or data. Cluster and Node Pool are matched by name and created if missing:</p>
+        <pre>Cluster,Node Pool,Namespace,Name,Type,Replicas,CPU(m),RAM(Mi),ImageSize(Mi),Storage(Gi)
+Intranet,Intranet-Default,api-internal,api-gateway,Deployment,2,4,8,250,0
+Management,Management-Default,greylog,greylog,StatefulSet,2,1000,2048,500,20
+Management,Management-Default,greylog,mongodb,StatefulSet,1,500,1024,350,10</pre>
+
+        <h3>Reading the Results</h3>
+        <p>The bin-packing visualization shows each node as a card with its pods:</p>
+        <ul>
+            <li><span class="legend-badge system">Gray</span> OS &amp; system services (kube-proxy, CNI, etc.)</li>
+            <li><span class="legend-badge addon">Teal</span> VKS add-on components</li>
+            <li><span class="legend-badge workload">Green</span> Your application workloads</li>
+            <li><span class="legend-badge headroom">Dashed</span> Available headroom</li>
+            <li><span class="legend-badge overfill">Red</span> Fragmentation warning — bin-packer couldn't place all pods neatly (math still valid)</li>
+        </ul>
+        <p>Rendering is skipped for clusters with &gt;30 nodes.</p>
+
+        <h3>Export / Import</h3>
+        <ul>
+            <li><strong>Export JSON</strong>: Saves <em>all clusters</em> as one JSON file. Re-import to restore your full workspace.</li>
+            <li><strong>Import JSON</strong>: Loads from a previously exported file. Old single-cluster files are automatically wrapped as "Cluster 1".</li>
+            <li><strong>⬇ Export CSV</strong> buttons: Download workloads scoped to a cluster, pool, or namespace. The CSV format matches the bulk import format — edit it and re-import.</li>
+        </ul>
+
+        <h3>Save as PDF</h3>
+        <p>Click <strong>🖨 Save as PDF</strong> (in the results header) after calculating. The browser print dialog opens — choose "Save as PDF". The sidebar and forms are hidden; each cluster result block starts on a new page.</p>
+    </div>
+</dialog>
+
+<div class="floating-nav no-print">
+    <button class="floating-btn floating-btn--calc"
+            @click="$store.app.calculateAllClusters()"
+            title="Calculate All Clusters">
+        🧮
+    </button>
+    <button class="floating-btn" :class="$store.app.view === 'editor' ? 'active' : ''"
+            @click="$store.app.setView('editor')"
+            title="Editor mode">
+        ✏️
+    </button>
+    <button class="floating-btn" :class="$store.app.view === 'presenter' ? 'active' : ''"
+            @click="$store.app.setView('presenter')"
+            title="Presenter view">
+        📊
+    </button>
+</div>
+
+<!-- ── Workload Library Modal ─────────────────────────────────────── -->
+<dialog id="libDialog" class="lib-dialog">
+    <div class="lib-dialog-header">
+        <h2 class="lib-dialog-title">📚 Workload Library</h2>
+        <button class="lib-dialog-close" onclick="document.getElementById('libDialog').close()">×</button>
+    </div>
+
+    <div class="lib-dialog-toolbar">
+        <div class="lib-search-row">
+            <input type="text"
+                   class="lib-search-input"
+                   placeholder="Search apps…"
+                   x-model="$store.app.libSearch"
+                   @keydown.escape.stop="document.getElementById('libDialog').close()">
+            <div class="lib-toolbar-actions">
+                <button type="button" class="icon-btn" @click="$store.app.libSelectAll()"
+                        :disabled="$store.app.libFilteredApps.length === 0">Select all</button>
+                <button type="button" class="icon-btn" @click="$store.app.libClearSelection()"
+                        :disabled="$store.app.libSelectedKeys.length === 0">Clear</button>
+                <span class="lib-sel-count"
+                      x-show="$store.app.libSelectedKeys.length > 0"
+                      x-text="`${$store.app.libSelectedKeys.length} selected`"></span>
+            </div>
+        </div>
+        <div class="lib-cat-pills">
+            <template x-for="cat in $store.app.libCategories" :key="cat">
+                <button type="button"
+                        class="lib-cat-pill"
+                        :class="{ active: $store.app.libCategoryFilter === cat }"
+                        @click="$store.app.libCategoryFilter = cat"
+                        x-text="cat"></button>
+            </template>
+        </div>
+    </div>
+
+    <div class="lib-dialog-body">
+        <div class="lib-grid">
+            <template x-for="{ category, app } in $store.app.libFilteredApps" :key="`${category}|${app.id}`">
+                <div class="lib-card"
+                     :class="{ selected: $store.app.libIsSelected(category, app.id) }"
+                     @click="$store.app.libToggle(category, app.id)">
+                    <div class="lib-card-top">
+                        <input type="checkbox"
+                               class="lib-card-checkbox"
+                               :checked="$store.app.libIsSelected(category, app.id)"
+                               @click.stop="$store.app.libToggle(category, app.id)">
+                        <div class="lib-card-title-wrap">
+                            <span class="lib-card-name" x-text="app.label"></span>
+                            <span class="lib-card-cat-badge" x-text="category"></span>
+                        </div>
+                    </div>
+                    <p class="lib-card-desc" x-text="app.description"></p>
+                    <ul class="lib-card-wls">
+                        <template x-for="wl in app.workloads" :key="wl.name">
+                            <li>
+                                <span class="badge"
+                                      :class="wl.type === 'Deployment' ? 'deployment' : wl.type === 'StatefulSet' ? 'statefulset' : 'daemonset'"
+                                      x-text="wl.type === 'Deployment' ? 'Deploy' : wl.type === 'StatefulSet' ? 'StatefulSet' : 'DaemonSet'"></span>
+                                <span x-text="`${wl.name} ×${wl.replicas} — ${wl.cpu}m / ${wl.ram >= 1024 ? (wl.ram/1024).toFixed(wl.ram%1024===0?0:1)+'Gi' : wl.ram+'Mi'}`"></span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+            <div class="lib-empty" x-show="$store.app.libFilteredApps.length === 0">
+                No apps match your search.
+            </div>
+        </div>
+    </div>
+
+    <div class="lib-dialog-footer">
+        <div class="lib-footer-inputs">
+            <div>
+                <label>Namespace</label>
+                <input type="text" x-model="$store.app.libDialogNamespace" placeholder="default">
+            </div>
+            <div>
+                <label>Prefix <span class="help-text--inline">(optional)</span></label>
+                <input type="text" x-model="$store.app.libDialogPrefix" placeholder="e.g., prod-">
+            </div>
+            <div class="lib-footer-target">
+                <span class="help-text">Target pool:</span>
+                <strong x-text="$store.app.activePool?.name ?? '—'"></strong>
+            </div>
+        </div>
+        <div class="lib-footer-actions">
+            <button type="button" class="secondary" onclick="document.getElementById('libDialog').close()">Cancel</button>
+            <button type="button"
+                    :disabled="$store.app.libSelectedKeys.length === 0"
+                    @click="$store.app.addSelectedFromLibrary()">
+                Add
+                <span x-text="$store.app.libSelectedKeys.length > 0 ? $store.app.libSelectedKeys.length + ' Stack' + ($store.app.libSelectedKeys.length > 1 ? 's' : '') : 'Stack'"></span>
+                to Pool
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<button class="help-fab no-print" onclick="document.getElementById('helpDialog').showModal()" title="Help &amp; Documentation">❓</button>
+
+<script src="js/config.js"></script>
+<script src="js/poolSizer.js"></script>
+<script src="js/algorithm.js"></script>
+<script src="js/store.js"></script>
+<script src="js/alpine.min.js"></script>
+<script>
+    document.addEventListener('alpine:init', () => {
+        window.addEventListener('beforeunload', (e) => {
+            const store = Alpine.store('app');
+            if (store?.hasUnexportedChanges) {
+                const msg = 'All Changes Will Be Lost! ARE YOU SURE?';
+                e.preventDefault();
+                e.returnValue = msg;
+                return msg;
+            }
+        });
+    });
+</script>
+</body>
+</html>

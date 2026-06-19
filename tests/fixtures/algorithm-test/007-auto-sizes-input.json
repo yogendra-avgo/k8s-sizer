@@ -1,0 +1,5 @@
+{
+  "name": "auto strategy | 3×500m replicas → selected vCPU and RAM snap to standard cloud sizes",
+  "pools": [{ "strategy": "auto", "spareNodes": 1 }],
+  "workloads": [{ "replicas": 3, "cpu": 500, "ram": 512 }]
+}

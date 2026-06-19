@@ -1,0 +1,9 @@
+{
+  "name": "vksProm | prometheus-server (cluster-level) → pool 1 only; node-exporter (DaemonSet) → all pools",
+  "pools": [
+    { "id": "pool-1", "name": "Pool 1", "services": {} },
+    { "id": "pool-2", "name": "Pool 2", "services": {} }
+  ],
+  "workloads": [],
+  "addons": { "vksProm": true }
+}

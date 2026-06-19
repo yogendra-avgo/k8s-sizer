@@ -1,0 +1,5 @@
+{
+  "name": "node too small to fit system overhead → error message set, nodes=0",
+  "pools": [{ "nodeCpu": 0.1, "nodeRam": 0.1, "services": {} }],
+  "workloads": []
+}

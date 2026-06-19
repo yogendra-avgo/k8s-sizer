@@ -1,0 +1,13 @@
+{
+  "poolResults": [
+    {
+      "nodes": 1,
+      "wlStorageSum": 150,
+      "error": null
+    }
+  ],
+  "totals": {
+    "nodes": 1,
+    "storageGib": 150
+  }
+}

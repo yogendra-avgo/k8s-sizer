@@ -1,0 +1,5 @@
+{
+  "name": "4-vCPU node | 2×250m replicas | 20% headroom | 1 spare → 2 nodes",
+  "pools": [{ "nodeCpu": 4, "nodeRam": 16, "headroom": 20, "spareNodes": 1 }],
+  "workloads": [{ "replicas": 2, "cpu": 250, "ram": 512 }]
+}
