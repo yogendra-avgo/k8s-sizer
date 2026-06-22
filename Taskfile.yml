@@ -23,7 +23,33 @@ tasks:
     - npm run test
     - npm run typecheck
     - node tests/static-check.js
+   
+  deploy:
+    desc: "Copies index.html to gh-pages and pushes to github"
+    cmds:
+      # 1. Save current branch name so we can return to it
+      - git branch --show-current > .task_current_branch
 
+      # 2. Defer ensures we switch back even if later commands fail
+      - defer: git switch $(cat .task_current_branch) && rm .task_current_branch
+
+      # 3. Ensure local branches are up to date
+      - git fetch origin main gh-pages
+
+      # 4. Switch to gh-pages branch
+      - git switch gh-pages
+
+      # 5. Bring index.html over from main
+      - git checkout main -- index.html
+
+      # 6. Commit and push (ignoring errors if there are no changes to deploy)
+      - |
+        if git diff --staged --quiet; then
+          echo "No changes detected in index.html. Skipping deploy."
+        else
+          git commit -m "Deploy updated index.html from main branch [skip ci]"
+          git push origin gh-pages
+        fi
 
   generate-samples:
     desc: Regenerate sample JSON fixtures in k8s-sizer/tests/samples/
